@@ -1,5 +1,5 @@
 # Micrograd
-[preview_photo.png](https://github.com/Loraineboza/micrograd/blob/f5da1de6e818e4762810e5ccf99fccab8736797b/preview_photo.png)
+![preview_photo](https://github.com/Loraineboza/micrograd/blob/f5da1de6e818e4762810e5ccf99fccab8736797b/preview_photo.png)
 
 ## Назначение проекта
 
