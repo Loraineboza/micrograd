@@ -1,8 +1,41 @@
 # Micrograd
 ![preview_photo](https://github.com/Loraineboza/micrograd/blob/f5da1de6e818e4762810e5ccf99fccab8736797b/preview_photo.png)
 
-Проект реализует небольшой движок автодиффа для обучения и исследования вычислительных графов
-Используется минимальный api на основе класса `Tensor`, который отслеживает зависимости между узлами и выполняет обратное распространение градиентов вручную (см. рис. выше)
+Проект реализует небольшой движок автодиффа для обучения и исследования вычислительных графов (см. рис.)
+Используется минимальный api на основе класса `Tensor`, который отслеживает зависимости между узлами и выполняет обратное распространение градиентов вручную (пример ниже)
+
+## X @ W + b
+
+демонстрация вычисления линейной модели и обратного распространения градиентов с использованием текущего autodiff:
+
+```python
+import numpy as np
+from micrograd.autograd import Tensor
+
+rng = np.random.default_rng(0)
+
+X = rng.standard_normal((8, 3), dtype=np.float64)
+W = rng.standard_normal((3, 2), dtype=np.float64)
+b = np.array([0.5, -0.5], dtype=np.float64)
+Y = rng.standard_normal((8, 2), dtype=np.float64)
+
+X_t = Tensor(X, requires_grad=False, name="X")
+W_t = Tensor(W, requires_grad=True, name="W")
+b_t = Tensor(b, requires_grad=True, name="b")
+Y_t = Tensor(Y, requires_grad=False, name="Y")
+
+P = X_t @ W_t + b_t
+L = ((P - Y_t) ** 2).mean()
+
+L.backward()
+```
+
+В итоге вычисляются:
+`P.shape == (8, 2)`;
+значение функции потерь `mean((P - Y) ** 2)`;
+`W_t.grad` - градиент функции потерь по весам;
+`b_t.grad` - градиент функции потерь по смещению
+
 
 # вычислительный граф и backward
 
@@ -58,16 +91,16 @@ other.grad += ...
 
 # ограничения
 
-- `__matmul__` поддерживает только двумерные массивы. Неподдерживаемые формы вызывают `ValueError`.
-- Реализация не является полной заменой PyTorch, JAX или TensorFlow.
-- Поддерживается ограниченный набор операций и оптимизаций.
-- Корректность вычислений при broadcasting зависит от правильного суммирования градиентов по соответствующим осям.
+`__matmul__` поддерживает только двумерные массивы. Неподдерживаемые формы вызывают `ValueError`.
+Реализация не является полной заменой PyTorch, JAX или TensorFlow.
+Поддерживается ограниченный набор операций и оптимизаций.
+Корректность вычислений при broadcasting зависит от правильного суммирования градиентов по соответствующим осям.
 
 # versions
 
-- Python 3.10+
-- NumPy 1.26.x
-- pytest 8.x
+Python 3.10+
+NumPy 1.26.x
+pytest 8.x
 
 launch tests:
 
@@ -80,37 +113,5 @@ python -m pytest -q
 ```bash
 python examples/gradcheck_linear_regression.py
 ```
-
-# пример: X @ W + b
-
-Это демонтрация вычисления линейной модели и обратного распространения градиентов с использованием текущего autodiff:
-
-```python
-import numpy as np
-from micrograd.autograd import Tensor
-
-rng = np.random.default_rng(0)
-
-X = rng.standard_normal((8, 3), dtype=np.float64)
-W = rng.standard_normal((3, 2), dtype=np.float64)
-b = np.array([0.5, -0.5], dtype=np.float64)
-Y = rng.standard_normal((8, 2), dtype=np.float64)
-
-X_t = Tensor(X, requires_grad=False, name="X")
-W_t = Tensor(W, requires_grad=True, name="W")
-b_t = Tensor(b, requires_grad=True, name="b")
-Y_t = Tensor(Y, requires_grad=False, name="Y")
-
-P = X_t @ W_t + b_t
-L = ((P - Y_t) ** 2).mean()
-
-L.backward()
-```
-
-В результате вычисляются:
-`P.shape == (8, 2)`;
-значение функции потерь `mean((P - Y) ** 2)`;
-`W_t.grad` - градиент функции потерь по весам;
-`b_t.grad` - градиент функции потерь по смещению
 
 в дальнейшнем пулл реквесты могут быть рассмотрены 
